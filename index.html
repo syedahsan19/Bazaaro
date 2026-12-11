@@ -94,7 +94,9 @@ label{font-size:.82rem;font-weight:600;display:block;margin:10px 0 4px}
 .tabs a{flex:1;text-align:center;color:#bbb;font-size:.68rem;text-decoration:none;cursor:pointer;position:relative}.tabs a span{display:block;font-size:1.3rem}.tabs a:hover{color:var(--or)}
 body{padding-bottom:70px}.fg{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head>
+</style>
+ <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
 <body>
 <header>
  <div class="wrap nav">
@@ -168,6 +170,19 @@ var P=[
 [11,"Smart Fitness Watch Series 7",1,4999,9999,4.5,415,"1523275335684-37898b6baf30","⌚"],
 [12,"Aroma Scented Candle Trio",3,1199,1999,4.7,145,"1603006905003-be475563bc59","🕯️"]];
 var G=["#ff6a00,#0b0b0b","#0b0b0b,#ff6a00","#ff8a3d,#2a2a2a","#2a2a2a,#ff6a00"];
+ var SB_URL="https://woajqscaynltxukjxnok.supabase.co";
+var SB_KEY="sb_publishable_6Gm11U6TtvgafrOttOk09w_YiKNWZA4";
+var sb=null;
+try{sb=window.supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+async function loadProducts(){
+ if(!sb)return;
+ try{
+  var r=await sb.from("products").select("*").eq("active",true).order("id");
+  if(r.error||!r.data||!r.data.length)return;
+  P=r.data.map(function(x){return[x.id,x.name,x.category,x.price,x.old_price,Number(x.rating),x.reviews,x.image,x.emoji]});
+  render();upd();route();
+ }catch(e){}
+}
 var cat=-1,cart=load();
 function load(){try{return JSON.parse(localStorage.getItem("bz_cart")||"[]")}catch(e){return[]}}
 function save(){try{localStorage.setItem("bz_cart",JSON.stringify(cart))}catch(e){}}
@@ -205,11 +220,22 @@ function checkout(){
 function pmv(){return document.querySelector('input[name=pm]:checked').value}
 function sum(){var s=sub(),sh=ship($("fc").value,s);$("sm").innerHTML='<div class="row"><span>Subtotal</span><span>'+rs(s)+'</span></div><div class="row"><span>Delivery</span><span>'+(sh?rs(sh):"FREE")+'</span></div><div class="row tot"><span>Total</span><span>'+rs(s+sh)+'</span></div>';
  var m=pmv();$("pn").innerHTML=m=="Cash on Delivery"?"":'<div class="note">Send payment to <b>'+m+'</b>: 0333 1621790 (Bazaaro), then share the screenshot on WhatsApp. Update account details in the code.</div>'}
-function place(){
+async function place(){
  var n=$("fn").value.trim(),p=$("fp").value.trim(),a=$("fa").value.trim(),c=$("fc").value;
  if(!n||!p||!a)return toast("Please fill name, phone and address");
- var s=sub(),sh=ship(c,s),t="🛍️ *New Bazaaro Order*\n\n"+cart.map(function(x){var q=P.find(function(q){return q[0]==x.id});return "• "+q[1]+" x"+x.n+" = "+rs(q[3]*x.n)}).join("\n")+"\n\nSubtotal: "+rs(s)+"\nDelivery: "+(sh?rs(sh):"FREE")+"\n*Total: "+rs(s+sh)+"*\nPayment: "+pmv()+"\n\nName: "+n+"\nPhone: "+p+"\nCity: "+c+"\nAddress: "+a;
- window.open(waLink(t),"_blank");cart=[];save();upd();closeAll();toast("Order sent! We’ll confirm shortly 🎉")}
+ var s=sub(),sh=ship(c,s),total=s+sh,pay=pmv();
+ var t="New Bazaaro Order\n\n"+cart.map(function(x){var q=P.find(function(q){return q[0]==x.id});return "- "+q[1]+" x"+x.n+" = "+rs(q[3]*x.n)}).join("\n")+"\n\nSubtotal: "+rs(s)+"\nDelivery: "+(sh?rs(sh):"FREE")+"\nTotal: "+rs(total)+"\nPayment: "+pay+"\n\nName: "+n+"\nPhone: "+p+"\nCity: "+c+"\nAddress: "+a;
+ var saved=false;
+ if(sb){
+  try{
+   var o=await sb.from("orders").insert({customer_name:n,phone:p,city:c,address:a,payment_method:pay,subtotal:s,delivery:sh,total:total});
+   saved=!o.error;
+  }catch(e){}
+ }
+ window.open(waLink(t),"_blank");
+ cart=[];save();upd();closeAll();
+ toast(saved?"Order saved and sent!":"Order sent on WhatsApp!");
+} We’ll confirm shortly 🎉")}
 function showP(id){
  var p=P.find(function(x){return x[0]==id});if(!p)return;closeAll(1);var qn=1;
  $("pmb").innerHTML='<button class="x" onclick="closeAll()">✕</button><div class="pd">'+'<div style="position:relative"><div class="disc" style="font-size:.9rem;padding:5px 14px">-'+disc(p)+'% OFF</div>'+media(p)+'</div><div class="pi"><span class="tag" style="align-self:flex-start;color:var(--or)">'+CATS[p[2]][0]+'</span><h1>'+p[1]+'</h1><div class="stars" style="font-size:1.05rem">'+stars(p[5])+' <i>'+p[5]+' · '+p[6]+' reviews</i></div><div class="pr"><b>'+rs(p[3])+'</b><s>'+rs(p[4])+'</s><span style="color:#16a34a;font-weight:700;font-size:.85rem">Save '+rs(p[4]-p[3])+'</span></div><p>Premium quality, carefully selected by Bazaaro. Authentic product with 7-day easy returns, Cash on Delivery and fast nationwide shipping. Free delivery above Rs 3,000.</p><div style="display:flex;align-items:center;gap:12px"><b>Quantity</b><div class="qty"><button onclick="q(-1)">−</button><span id="qn">1</span><button onclick="q(1)">+</button></div></div><button class="btn or" onclick="add('+p[0]+',+$(\'qn\').textContent);closeAll();openCart()">🛒 Add to Cart</button><a id="bw" class="btn wa" target="_blank" rel="noopener">💬 Buy Now via WhatsApp</a><div style="font-size:.8rem;color:var(--mut)">🚚 Islamabad Rs 200 · Other cities Rs 350 · Free above Rs 3,000</div></div></div>';
@@ -233,6 +259,6 @@ var l=document.createElement("link");l.rel="manifest";l.href=URL.createObjectURL
 var a=document.createElement("link");a.rel="apple-touch-icon";a.href=ic;document.head.appendChild(a);
 if("serviceWorker"in navigator&&location.protocol.indexOf("http")==0)navigator.serviceWorker.register("sw.js").catch(function(){})}catch(e){}
 render();upd();route();
+ loadProducts();
 </script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </body></html>
