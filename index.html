@@ -224,17 +224,18 @@ async function place(){
  var n=$("fn").value.trim(),p=$("fp").value.trim(),a=$("fa").value.trim(),c=$("fc").value;
  if(!n||!p||!a)return toast("Please fill name, phone and address");
  var s=sub(),sh=ship(c,s),total=s+sh,pay=pmv();
- var t="New Bazaaro Order\n\n"+cart.map(function(x){var q=P.find(function(q){return q[0]==x.id});return "- "+q[1]+" x"+x.n+" = "+rs(q[3]*x.n)}).join("\n")+"\n\nSubtotal: "+rs(s)+"\nDelivery: "+(sh?rs(sh):"FREE")+"\nTotal: "+rs(total)+"\nPayment: "+pay+"\n\nName: "+n+"\nPhone: "+p+"\nCity: "+c+"\nAddress: "+a;
- var saved=false;
+ var items=cart.map(function(x){return{id:x.id,qty:x.n}});
+ var oid=null;
  if(sb){
   try{
-   var o=await sb.from("orders").insert({customer_name:n,phone:p,city:c,address:a,payment_method:pay,subtotal:s,delivery:sh,total:total});
-   saved=!o.error;
+   var r=await sb.rpc("place_order",{p_name:n,p_phone:p,p_city:c,p_address:a,p_payment:pay,p_items:items});
+   if(!r.error)oid=r.data;
   }catch(e){}
  }
+ var t="New Bazaaro Order"+(oid?" #"+oid:"")+"\n\n"+cart.map(function(x){var q=P.find(function(q){return q[0]==x.id});return "- "+q[1]+" x"+x.n+" = "+rs(q[3]*x.n)}).join("\n")+"\n\nSubtotal: "+rs(s)+"\nDelivery: "+(sh?rs(sh):"FREE")+"\nTotal: "+rs(total)+"\nPayment: "+pay+"\n\nName: "+n+"\nPhone: "+p+"\nCity: "+c+"\nAddress: "+a;
  window.open(waLink(t),"_blank");
  cart=[];save();upd();closeAll();
- toast(saved?"Order saved and sent!":"Order sent on WhatsApp!");
+ toast(oid?"Order #"+oid+" saved and sent!":"Order sent on WhatsApp!");
 }
 function showP(id){
  var p=P.find(function(x){return x[0]==id});if(!p)return;closeAll(1);var qn=1;
