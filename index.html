@@ -235,7 +235,7 @@ async function place(){
  window.open(waLink(t),"_blank");
  cart=[];save();upd();closeAll();
  toast(saved?"Order saved and sent!":"Order sent on WhatsApp!");
-} We’ll confirm shortly 🎉")}
+}
 function showP(id){
  var p=P.find(function(x){return x[0]==id});if(!p)return;closeAll(1);var qn=1;
  $("pmb").innerHTML='<button class="x" onclick="closeAll()">✕</button><div class="pd">'+'<div style="position:relative"><div class="disc" style="font-size:.9rem;padding:5px 14px">-'+disc(p)+'% OFF</div>'+media(p)+'</div><div class="pi"><span class="tag" style="align-self:flex-start;color:var(--or)">'+CATS[p[2]][0]+'</span><h1>'+p[1]+'</h1><div class="stars" style="font-size:1.05rem">'+stars(p[5])+' <i>'+p[5]+' · '+p[6]+' reviews</i></div><div class="pr"><b>'+rs(p[3])+'</b><s>'+rs(p[4])+'</s><span style="color:#16a34a;font-weight:700;font-size:.85rem">Save '+rs(p[4]-p[3])+'</span></div><p>Premium quality, carefully selected by Bazaaro. Authentic product with 7-day easy returns, Cash on Delivery and fast nationwide shipping. Free delivery above Rs 3,000.</p><div style="display:flex;align-items:center;gap:12px"><b>Quantity</b><div class="qty"><button onclick="q(-1)">−</button><span id="qn">1</span><button onclick="q(1)">+</button></div></div><button class="btn or" onclick="add('+p[0]+',+$(\'qn\').textContent);closeAll();openCart()">🛒 Add to Cart</button><a id="bw" class="btn wa" target="_blank" rel="noopener">💬 Buy Now via WhatsApp</a><div style="font-size:.8rem;color:var(--mut)">🚚 Islamabad Rs 200 · Other cities Rs 350 · Free above Rs 3,000</div></div></div>';
