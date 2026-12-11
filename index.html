@@ -219,7 +219,7 @@ function checkout(){
 }
 function pmv(){return document.querySelector('input[name=pm]:checked').value}
 function sum(){var s=sub(),sh=ship($("fc").value,s);$("sm").innerHTML='<div class="row"><span>Subtotal</span><span>'+rs(s)+'</span></div><div class="row"><span>Delivery</span><span>'+(sh?rs(sh):"FREE")+'</span></div><div class="row tot"><span>Total</span><span>'+rs(s+sh)+'</span></div>';
- var m=pmv();$("pn").innerHTML=m=="Cash on Delivery"?"":'<div class="note">Send payment to <b>'+m+'</b>: 0333 1621790 (Bazaaro), then share the screenshot on WhatsApp. Update account details in the code.</div>'}
+var m=pmv();var PAY={"EasyPaisa":"0333 5621790 (Muhammad Arshad)","JazzCash":"0333 5621790 (Syed Muhammad Ahsan Atta Peer Zada)","Bank Transfer":"Bank Al Habib Limited, Account No. 10100095012315011, Title: Muhammad Arshad"};$("pn").innerHTML=m=="Cash on Delivery"?"":'<div class="note">Send payment to <b>'+m+'</b>: '+PAY[m]+', then share the screenshot on WhatsApp.</div>'}
 async function place(){
  var n=$("fn").value.trim(),p=$("fp").value.trim(),a=$("fa").value.trim(),c=$("fc").value;
  if(!n||!p||!a)return toast("Please fill name, phone and address");
