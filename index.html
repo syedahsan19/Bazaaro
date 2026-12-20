@@ -349,4 +349,36 @@ place=async function(){
  else openPg('<h2>Please send your order on WhatsApp</h2><p>We could not save it online. Your cart is still here.</p><p style="font-size:.75rem">Error: '+String(err).replace(/</g,"&lt;")+'</p><a class="btn wa" target="_blank" rel="noopener" href="'+wl+'">💬 Open WhatsApp</a>');
 };
 </script>
+ <script>
+/* Bazaaro: Pakistan cities with search */
+var CITIES="Abbottabad,Ahmadpur East,Alipur,Arifwala,Attock,Badin,Bahawalnagar,Bahawalpur,Bannu,Barkhan,Bhakkar,Bhalwal,Bhera,Bhimber,Burewala,Chaman,Chakwal,Charsadda,Chichawatni,Chiniot,Chishtian,Chitral,Dadu,Daharki,Daska,Dera Ghazi Khan,Dera Ismail Khan,Dera Murad Jamali,Dinga,Dipalpur,Faisalabad,Fateh Jang,Fort Abbas,Ghotki,Gilgit,Gojra,Gujar Khan,Gujranwala,Gujrat,Gwadar,Hafizabad,Hangu,Haripur,Haroonabad,Hasilpur,Hassan Abdal,Hub,Hunza,Hyderabad,Islamabad,Jacobabad,Jaranwala,Jatoi,Jauharabad,Jhang,Jhelum,Kabirwala,Kahuta,Kamalia,Kamoke,Kandhkot,Karachi,Karak,Kasur,Khairpur,Khanewal,Khanpur,Kharian,Khushab,Khuzdar,Kohat,Kot Addu,Kotli,Kotri,Kundian,Lahore,Lakki Marwat,Lala Musa,Larkana,Layyah,Lodhran,Loralai,Mailsi,Malakand,Mandi Bahauddin,Mansehra,Mardan,Mastung,Matiari,Mian Channu,Mianwali,Mingora,Mirpur AJK,Mirpur Khas,Multan,Muridke,Murree,Muzaffarabad,Muzaffargarh,Nankana Sahib,Narowal,Naushahro Feroze,Nawabshah,Nowshera,Okara,Pakpattan,Pasrur,Pattoki,Peshawar,Pir Mahal,Quetta,Rahim Yar Khan,Rajanpur,Rawalakot,Rawalpindi,Rohri,Sadiqabad,Sahiwal,Sambrial,Samundri,Sanghar,Sargodha,Sheikhupura,Shikarpur,Sialkot,Sibi,Skardu,Sohawa,Sukkur,Swabi,Swat,Talagang,Tandlianwala,Tando Adam,Tando Allahyar,Tando Muhammad Khan,Taxila,Thatta,Toba Tek Singh,Turbat,Umerkot,Vehari,Wah Cantt,Wazirabad,Zhob,Ziarat,Other City".split(",");
+
+var oldShip=ship;
+ship=function(c,s){return oldShip(String(c||"").trim().toLowerCase()=="islamabad"?"Islamabad":c,s)};
+
+var oldCheckout=checkout;
+checkout=function(){
+ oldCheckout();
+ var sel=$("fc");if(!sel)return;
+ var inp=document.createElement("input");
+ inp.className="in2";inp.id="fc";inp.setAttribute("list","cl");
+ inp.setAttribute("autocomplete","off");
+ inp.placeholder="Type your city, e.g. Lahore";
+ var dl=document.createElement("datalist");dl.id="cl";
+ dl.innerHTML=CITIES.map(function(x){return '<option value="'+x+'">'}).join("");
+ sel.parentNode.replaceChild(inp,sel);
+ inp.parentNode.insertBefore(dl,inp.nextSibling);
+ inp.addEventListener("input",sum);
+ sum();
+};
+
+var oldPlace=place;
+place=function(){
+ var inp=$("fc"),v=(inp.value||"").trim().toLowerCase();
+ var hit=CITIES.filter(function(x){return x.toLowerCase()==v})[0];
+ if(!hit){toast("Please choose your city from the list");inp.focus();return}
+ inp.value=hit;
+ return oldPlace();
+};
+</script>
 </body></html>
