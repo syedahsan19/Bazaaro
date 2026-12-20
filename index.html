@@ -333,7 +333,7 @@ place=async function(){
  var py=pay!="Cash on Delivery",pyn=py?$("pyn").value.trim():"",pyp=py?$("pyp").value.trim():"",ptx=py?$("ptx").value.trim():"";
  if(py&&(!pyn||!pyp||!ptx))return toast("Please fill your payment details");
  btn.disabled=true;btn.textContent="Please wait…";
- var w=window.open("","_blank");
+
  var items=cart.map(function(x){return{id:x.id,qty:x.n}});
  var oid=null,err="";
  if(sb){
@@ -344,7 +344,7 @@ place=async function(){
  }
  var t="New Bazaaro Order"+(oid?" #"+oid:"")+"\n\n"+cart.map(function(x){var q=P.find(function(q){return q[0]==x.id});return "- "+q[1]+" x"+x.n+" = "+rs(q[3]*x.n)}).join("\n")+"\n\nSubtotal: "+rs(s)+"\nDelivery: "+(sh?rs(sh):"FREE")+"\nTotal: "+rs(total)+"\nPayment: "+pay+(py?"\nPaid by: "+pyn+" ("+pyp+")\nTxn ID: "+ptx:"")+"\n\nName: "+n+"\nPhone: "+p+"\nCity: "+c+"\nAddress: "+a;
  var wl=waLink(t);
- if(w){w.opener=null;w.location.href=wl}
+
  if(oid){cart=[];save();upd();closeAll();orderDone(oid,total,wl)}
  else openPg('<h2>Please send your order on WhatsApp</h2><p>We could not save it online. Your cart is still here.</p><p style="font-size:.75rem">Error: '+String(err).replace(/</g,"&lt;")+'</p><a class="btn wa" target="_blank" rel="noopener" href="'+wl+'">💬 Open WhatsApp</a>');
 };
